@@ -1,0 +1,165 @@
+---
+title: "Data_Story2"
+author: "Nicky Bennett"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+# SDG of interest: Land Usage
+
+# Helpful Website Links for Research:
+#https://ourworldindata.org/land-use
+#https://www.ers.usda.gov/data-products/major-land-uses
+#https://www.earthdata.nasa.gov/topics/land-surface/land-use-land-cover
+#http://docs.trends.earth/en/latest/for_users/features/landconsumption.html
+#https://www.3ieimpact.org/blogs/reaching-sdg-15-evidence-shows-how-protect-land-ecosystems-leveraging-communities
+#https://unhabitat.org/sites/default/files/2021/08/indicator_11.3.1_training_module_land_use_efficiency.pdf
+
+
+library(readr)
+library(dplyr)
+library(tidyverse)
+
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+url <- 'https://ourworldindata.org/grapher/land-use-over-the-long-term.csv?v=1&csvType=full&useColumnShortNames=true'
+land_use <- read_csv(url)
+
+land_use %>% head()
+
+land_use_world <- land_use %>%
+  filter(entity == "World")
+
+# Plot 1
+ggplot(land_use_world, aes(x = year)) +
+  geom_line(aes(y = grazing_c, color = "Grazing land"), size = 1.2) +
+  geom_line(aes(y = cropland_c, color = "Cropland"), size = 1.2) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Global Land Use Over Time",
+    x = "Year",
+    y = "Land Area",
+    color = "Land Type"
+  ) +
+  theme_minimal()
+  
+# Graph 1 portrays key differences in usage of cropland and Grazingland 
+  
+
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+url <- 'https://ourworldindata.org/grapher/land-use-over-the-long-term.csv?v=1&csvType=full&useColumnShortNames=true'
+land_use <- read_csv(url)
+
+selected_countries <- land_use %>%
+  filter(entity %in% c("China", "Japan", "Brazil"))
+
+# Graph 2: China has huge cropland usage and has started using cropland much before Brazil and Japan
+
+ggplot(selected_countries, aes(x = year, y = cropland_c, color = entity)) +
+  geom_line(size = 1.2) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Cropland Over Time: China vs Japan vs Brazil",
+    x = "Year",
+    y = "Cropland Area",
+    color = "Country"
+  ) +
+  theme_minimal()
+  
+# Graph three just looks at from 1990-2020 (same countries being used)
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+url <- 'https://ourworldindata.org/grapher/land-use-over-the-long-term.csv?v=1&csvType=full&useColumnShortNames=true'
+land_use <- read_csv(url)
+
+selected_countries <- land_use %>%
+  filter(entity %in% c("China", "Japan", "Brazil"),
+         year >= 1990,
+         year <= 2020)
+
+ggplot(selected_countries, aes(x = year, y = cropland_c, color = entity)) +
+  geom_line(size = 1.2) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Cropland (1990–2020): China vs Japan vs Brazil",
+    x = "Year",
+    y = "Cropland Area",
+    color = "Country"
+  ) +
+  theme_minimal()
+  
+# Graph 4 is a bargraph with these 4 countries
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+url <- 'https://ourworldindata.org/grapher/land-use-over-the-long-term.csv?v=1&csvType=full&useColumnShortNames=true'
+land_use <- read_csv(url)
+
+data_2020 <- land_use %>%
+  filter(entity %in% c("China", "Japan", "Brazil"),
+         year == 2020)
+
+ggplot(data_2020, aes(x = entity, y = cropland_c, fill = entity)) +
+  geom_col() +
+  labs(
+    title = "Cropland in 2020",
+    x = "Country",
+    y = "Cropland Area"
+  ) +
+  theme_minimal()
+  
+  
+# Graph 5: Including United States
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+url <- 'https://ourworldindata.org/grapher/land-use-over-the-long-term.csv?v=1&csvType=full&useColumnShortNames=true'
+land_use <- read_csv(url)
+
+data_2020 <- land_use %>%
+  filter(entity %in% c("China", "Japan", "Brazil", "United States"),
+         year == 2020)
+
+ggplot(data_2020, aes(x = entity, y = cropland_c, fill = entity)) +
+  geom_col(show.legend = FALSE) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Cropland in 2020",
+    x = "Country",
+    y = "Cropland Area"
+  ) +
+  theme_minimal()
+  
+# Final Graph with with both Cropland and Grazing
+
+ library(tidyr)
+
+data_long <- land_use %>%
+  filter(entity %in% c("China", "Japan", "Brazil", "United States"),
+         year == 2020) %>%
+  select(entity, cropland_c, grazing_c) %>%
+  pivot_longer(cols = -entity, names_to = "type", values_to = "area")
+
+ggplot(data_long, aes(x = entity, y = area, fill = type)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Land Use in 2020",
+    x = "Country",
+    y = "Area",
+    fill = "Land Type"
+  ) +
+  theme_minimal()
+ 
